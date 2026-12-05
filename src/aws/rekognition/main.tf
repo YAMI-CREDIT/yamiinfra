@@ -29,9 +29,9 @@ resource "aws_iam_role_policy" "northflank" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Sid      = "Northflank"
-      Effect   = "Allow"
-      Action   = [
+      Sid    = "Northflank"
+      Effect = "Allow"
+      Action = [
         "iam:GetOpenIDConnectProvider",
         "iam:ListOpenIDConnectProviders",
         "iam:SimulatePrincipalPolicy",
@@ -41,27 +41,12 @@ resource "aws_iam_role_policy" "northflank" {
   })
 }
 
-# Permissions for the backend to detect and compare faces.
-# DetectFaces is used to enforce exactly one face per image before comparing.
-resource "aws_iam_role_policy" "rekognition" {
-  name = "rekognition"
-  role = aws_iam_role.northflank_workload.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Sid      = "DetectAndCompareFaces"
-      Effect   = "Allow"
-      Action   = [
-        "rekognition:DetectFaces",
-        "rekognition:CompareFaces",
-      ]
-      Resource = ["*"]
-    }]
-  })
+resource "aws_iam_role_policy_attachment" "northflank_workload_rekognition" {
+  role       = aws_iam_role.northflank_workload.name
+  policy_arn = aws_iam_policy.rekognition.arn
 }
 
-output "role_arn" {
-  description = "ARN of the role the backend assumes to call Rekognition CompareFaces"
+output "northflank_byoc_role_arn" {
+  description = "ARN of the role the Northflank BYOC role assumes"
   value       = aws_iam_role.northflank_workload.arn
 }

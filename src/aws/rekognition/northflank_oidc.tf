@@ -23,3 +23,13 @@ resource "aws_iam_role" "northflank_oidc" {
     }]
   })
 }
+
+resource "aws_iam_role_policy_attachment" "northflank_oidc_rekognition" {
+  role       = aws_iam_role.northflank_oidc.name
+  policy_arn = aws_iam_policy.rekognition.arn
+}
+
+output "oidc_role_arn" {
+  description = "ARN of the role the workload assumes using Northflank OIDC provider"
+  value       = aws_iam_role.northflank_oidc.arn
+}
