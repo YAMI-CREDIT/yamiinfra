@@ -2,6 +2,7 @@ name: Create Rekognition
 
 on:
   workflow_dispatch:
+  push:
 
 jobs:
   plan:
